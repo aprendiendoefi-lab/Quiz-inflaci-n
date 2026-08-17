@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz de Inflación y Finanzas Personales</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #0f172a;
+    color: #f1f5f9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .app {
+    width: 100%;
+    max-width: 640px;
+  }
+  .card {
+    background: #1e293b;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+  h1 {
+    color: #38bdf8;
+    text-align: center;
+    font-size: 26px;
+    margin-bottom: 10px;
+  }
+  .subtitle {
+    text-align: center;
+    color: #94a3b8;
+    margin-bottom: 30px;
+    line-height: 1.5;
+  }
+  .progress {
+    color: #94a3b8;
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+  .pregunta {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    line-height: 1.4;
+  }
+  .opcion {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #334155;
+    color: #f1f5f9;
+    border: none;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    line-height: 1.4;
+  }
+  .opcion:hover { background: #475569; }
+  .btn-primary {
+    background: #38bdf8;
+    color: #0f172a;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .btn-primary:hover { background: #0ea5e9; }
+  .btn-secondary {
+    background: #334155;
+    color: #f1f5f9;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-right: 10px;
+  }
+  .btn-secondary:hover { background: #475569; }
+  .resultado-header {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .correcto { color: #22c55e; }
+  .incorrecto { color: #ef4444; }
+  .seccion-label {
+    color: #38bdf8;
+    font-weight: 700;
+    margin-top: 16px;
+    margin-bottom: 4px;
+    font-size: 14px;
+  }
+  .seccion-texto {
+    line-height: 1.5;
+    font-size: 14.5px;
+  }
+  .footer-btn {
+    text-align: right;
+    margin-top: 24px;
+  }
+  .center-btn {
+    text-align: center;
+    margin-top: 30px;
+  }
+  .puntaje {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    margin: 10px 0;
+  }
+  .diagnostico {
+    text-align: center;
+    color: #94a3b8;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  .consejos-titulo {
+    color: #38bdf8;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .consejo-item {
+    margin-bottom: 10px;
+    line-height: 1.5;
+    font-size: 14.5px;
+  }
+  .botones-final {
+    text-align: center;
+    margin-top: 24px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="card" id="app-card"></div>
+</div>
+
+<script>
+const PREGUNTAS = [
+  {
+    pregunta: "¿Qué es la inflación?",
+    opciones: {
+      A: "La disminución generalizada y sostenida de los precios de bienes y servicios en una economía.",
+      B: "El aumento generalizado y sostenido de los precios de bienes y servicios, lo que reduce el poder de compra del dinero.",
+      C: "El aumento del valor de una moneda frente a otras monedas extranjeras."
+    },
+    correcta: "B",
+    explicacion: "La inflación ocurre cuando, en promedio, los precios suben con el tiempo. Con la misma cantidad de dinero, cada vez puedes comprar menos cosas.",
+    consejo: "Revisa tu presupuesto familiar cada 3-6 meses para ajustarlo a los precios actuales."
+  },
+  {
+    pregunta: "Tienes $100 ahorrados y la inflación anual es del 10%. Si dejas ese dinero \"quieto\" (sin invertir) durante un año, ¿qué pasará con su poder de compra?",
+    opciones: {
+      A: "Podrás comprar exactamente lo mismo que hoy, porque los $100 siguen siendo $100.",
+      B: "Podrás comprar aproximadamente un 10% menos de bienes y servicios que hoy, aunque sigas teniendo $100.",
+      C: "Podrás comprar un 10% más de bienes y servicios, porque el dinero genera intereses automáticamente."
+    },
+    correcta: "B",
+    explicacion: "Aunque los $100 siguen siendo $100 en número, con una inflación del 10% ese dinero compra aproximadamente un 10% menos que antes. El dinero \"quieto\" pierde valor con el tiempo.",
+    consejo: "Evita mantener grandes sumas en efectivo sin rendimiento; considera cuentas de ahorro con interés o fondos de inversión."
+  },
+  {
+    pregunta: "Cuando la inflación sube demasiado, ¿qué suelen hacer los bancos centrales para intentar controlarla?",
+    opciones: {
+      A: "Bajar las tasas de interés para incentivar más préstamos y gasto.",
+      B: "Subir las tasas de interés para encarecer los préstamos y desincentivar el gasto y el consumo.",
+      C: "Imprimir más dinero para que la gente tenga más para gastar."
+    },
+    correcta: "B",
+    explicacion: "Los bancos centrales suelen subir las tasas de interés para encarecer los préstamos. Esto reduce el consumo y la inversión, ayudando a frenar la subida de precios.",
+    consejo: "Si tienes deudas con tasa variable, presta atención a las subidas de tasas y prioriza pagarlas o refinanciarlas a tiempo."
+  },
+  {
+    pregunta: "¿Cuál de estas opciones es la MENOS recomendable para proteger tus ahorros del efecto de la inflación a largo plazo?",
+    opciones: {
+      A: "Mantener todos tus ahorros en efectivo guardado \"bajo el colchón\" o en una cuenta corriente sin rendimiento.",
+      B: "Invertir en activos que históricamente superan la inflación, como bienes raíces, acciones o fondos indexados.",
+      C: "Diversificar tus ahorros en distintos instrumentos financieros según tu perfil de riesgo."
+    },
+    correcta: "A",
+    explicacion: "El efectivo sin rendimiento es lo que más pierde valor frente a la inflación, ya que no crece mientras los precios sí suben.",
+    consejo: "Mantén solo un fondo de emergencia en efectivo (3-6 meses de gastos); el resto, en instrumentos con rendimiento."
+  },
+  {
+    pregunta: "¿Qué caracteriza principalmente a la hiperinflación?",
+    opciones: {
+      A: "Una subida de precios moderada y controlada, de aproximadamente 2-3% al año.",
+      B: "Una pérdida de poder adquisitivo extremadamente rápida y descontrolada, con precios que pueden subir drásticamente en días o semanas.",
+      C: "Una caída sostenida de los precios que beneficia a los consumidores."
+    },
+    correcta: "B",
+    explicacion: "La hiperinflación es un fenómeno extremo donde los precios se disparan de forma descontrolada, a veces de un día para otro.",
+    consejo: "En economías inestables, diversificar en monedas o activos internacionales puede ayudar a proteger el patrimonio."
+  }
+];
+
+const CONSEJOS_FINALES = [
+  "No dejes tu dinero \"quieto\": mantén solo un fondo de emergencia en efectivo; el resto, en instrumentos que generen rendimiento.",
+  "Revisa y ajusta tu presupuesto regularmente (cada 3-6 meses) para que no te tome por sorpresa la subida de precios.",
+  "Diversifica tus ahorros según tu perfil de riesgo (bienes raíces, acciones, fondos indexados) para que crezcan por encima de la inflación."
+];
+
+let indiceActual = 0;
+let puntaje = 0;
+
+const cardEl = document.getElementById('app-card');
+
+function mostrarInicio() {
+  cardEl.innerHTML = `
+    <h1>💰 Quiz de Inflación</h1>
+    <p class="subtitle">Pon a prueba tus conocimientos sobre inflación y<br>aprende a proteger tus finanzas personales.</p>
+    <div class="center-btn">
+      <button class="btn-primary" onclick="iniciarQuiz()">Comenzar Quiz</button>
+    </div>
+  `;
+}
+
+function iniciarQuiz() {
+  indiceActual = 0;
+  puntaje = 0;
+  mostrarPregunta();
+}
+
+function mostrarPregunta() {
+  const datos = PREGUNTAS[indiceActual];
+  let opcionesHtml = '';
+  for (const letra of ['A', 'B', 'C']) {
+    opcionesHtml += `<button class="opcion" onclick="responder('${letra}')">${letra})  ${datos.opciones[letra]}</button>`;
+  }
+  cardEl.innerHTML = `
+    <div class="progress">Pregunta ${indiceActual + 1} de ${PREGUNTAS.length}</div>
+    <div class="pregunta">${datos.pregunta}</div>
+    ${opcionesHtml}
+  `;
+}
+
+function responder(letraElegida) {
+  const datos = PREGUNTAS[indiceActual];
+  const esCorrecta = letraElegida === datos.correcta;
+  if (esCorrecta) puntaje++;
+
+  const resultadoClass = esCorrecta ? 'correcto' : 'incorrecto';
+  const resultadoTexto = esCorrecta ? '✅ ¡Correcto!' : '❌ Incorrecto';
+  const correctaHtml = esCorrecta ? '' : `<div>La opción correcta era: ${datos.correcta}</div>`;
+
+  const esUltima = indiceActual === PREGUNTAS.length - 1;
+  const textoBoton = esUltima ? 'Ver Resultado Final' : 'Siguiente Pregunta →';
+
+  cardEl.innerHTML = `
+    <div class="resultado-header ${resultadoClass}">${resultadoTexto}</div>
+    ${correctaHtml}
+    <div class="seccion-label">📘 Explicación:</div>
+    <div class="seccion-texto">${datos.explicacion}</div>
+    <div class="seccion-label">💡 Consejo Financiero:</div>
+    <div class="seccion-texto">${datos.consejo}</div>
+    <div class="footer-btn">
+      <button class="btn-primary" onclick="avanzar()">${textoBoton}</button>
+    </div>
+  `;
+}
+
+function avanzar() {
+  if (indiceActual < PREGUNTAS.length - 1) {
+    indiceActual++;
+    mostrarPregunta();
+  } else {
+    mostrarResultadoFinal();
+  }
+}
+
+function obtenerDiagnostico() {
+  if (puntaje === 5) {
+    return "¡Excelente nivel de educación financiera! Dominas los conceptos clave sobre inflación.";
+  } else if (puntaje >= 3) {
+    return "Buen nivel de conocimiento. Repasa los conceptos que fallaste para reforzar tus finanzas.";
+  } else {
+    return "Nivel básico. Te recomendamos repasar los conceptos de inflación para proteger mejor tu dinero.";
+  }
+}
+
+function mostrarResultadoFinal() {
+  let consejosHtml = '';
+  CONSEJOS_FINALES.forEach((c, i) => {
+    consejosHtml += `<div class="consejo-item">${i + 1}. ${c}</div>`;
+  });
+
+  cardEl.innerHTML = `
+    <h1>🏆 Resultado Final</h1>
+    <div class="puntaje">Tu puntaje: ${puntaje} / ${PREGUNTAS.length}</div>
+    <div class="diagnostico">${obtenerDiagnostico()}</div>
+    <div class="consejos-titulo">Los 3 mejores consejos para proteger tu presupuesto:</div>
+    ${consejosHtml}
+    <div class="botones-final">
+      <button class="btn-secondary" onclick="iniciarQuiz()">🔄 Reiniciar Test</button>
+      <button class="btn-primary" onclick="window.close()">🚪 Salir</button>
+    </div>
+  `;
+}
+
+mostrarInicio();
+</script>
+
+</body>
+</html>
